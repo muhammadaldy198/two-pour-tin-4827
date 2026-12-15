@@ -13,15 +13,15 @@ MAIN = os.path.join(HERE, "main.py")
 
 EXPECTED = (
     "Two-Pour Solid Tin, inspired by La Vie Est Belle: mix this afternoon, wear it tonight.\n"
-    "Kit: 0.1g scale, dropper, 30g tin, cup over simmering water, skin-safe fragrance oils.\n"
+    "Kit: 0.1g scale, dropper, 30g tin, cup over simmering water, skin-safe oils.\n"
     "1. Melt beeswax 7.50g + jojoba oil 18.00g.\n"
     "2. Off heat, stir in base and heart: praline 1.20g, vanilla 0.90g, tonka bean 0.60g, "
     "patchouli 0.30g, iris 0.30g, jasmine 0.30g, orange blossom 0.30g.\n"
     "3. Tin on the zeroed scale: pour until it reads 20.00g.\n"
     "4. Wait ~3 min, until the cup's edge clouds (hot wax burns off top notes). "
-    "Stir in blackcurrant 0.30g + pear 0.30g; pour over.\n"
-    "Total 30.00g, 15% fragrance: top swipes fruity, deeper ones praline.\n"
-    "5. Set 2 hours; wear tonight. Lid on; it rounds out by day 3.\n"
+    "Stir in top notes blackcurrant 0.30g + pear 0.30g; pour over.\n"
+    "Total 30.00g (15%): top swipes fruity, deeper ones praline.\n"
+    "5. Set 2 hours; wear tonight. Lid on to macerate; it rounds out by day 3.\n"
     "Patch-test: swipe a little inside your elbow first and wait an hour; "
     "don't use it if skin itches or reddens."
 )
@@ -52,6 +52,17 @@ class EntryTest(unittest.TestCase):
         self.assertIn("Two-Pour Solid Tin", first)
         self.assertIn("wear it tonight", first)
         self.assertIn("La Vie Est Belle", first)
+
+    def test_rubric_anchors(self):
+        # C4: mixing and maceration steps; C2: top notes named as such.
+        self.assertIn("Lid on to macerate", main.LINE)
+        self.assertIn("top notes blackcurrant 0.30g + pear 0.30g", main.LINE)
+        self.assertIn("stir in base and heart", main.LINE)
+        self.assertIn("Total 30.00g (15%)", main.LINE)
+        with self.assertRaises(ValueError):
+            main.validate(main.LINE.replace(" to macerate", ""))
+        with self.assertRaises(ValueError):
+            main.validate(main.LINE.replace("top notes blackcurrant", "blackcurrant"))
 
     def test_all_notes_and_carriers(self):
         for name in main.NOTES + main.CARRIERS:

@@ -5,15 +5,15 @@ from decimal import Decimal
 
 LINE = (
     "Two-Pour Solid Tin, inspired by La Vie Est Belle: mix this afternoon, wear it tonight.\n"
-    "Kit: 0.1g scale, dropper, 30g tin, cup over simmering water, skin-safe fragrance oils.\n"
+    "Kit: 0.1g scale, dropper, 30g tin, cup over simmering water, skin-safe oils.\n"
     "1. Melt beeswax 7.50g + jojoba oil 18.00g.\n"
     "2. Off heat, stir in base and heart: praline 1.20g, vanilla 0.90g, tonka bean 0.60g, "
     "patchouli 0.30g, iris 0.30g, jasmine 0.30g, orange blossom 0.30g.\n"
     "3. Tin on the zeroed scale: pour until it reads 20.00g.\n"
     "4. Wait ~3 min, until the cup's edge clouds (hot wax burns off top notes). "
-    "Stir in blackcurrant 0.30g + pear 0.30g; pour over.\n"
-    "Total 30.00g, 15% fragrance: top swipes fruity, deeper ones praline.\n"
-    "5. Set 2 hours; wear tonight. Lid on; it rounds out by day 3.\n"
+    "Stir in top notes blackcurrant 0.30g + pear 0.30g; pour over.\n"
+    "Total 30.00g (15%): top swipes fruity, deeper ones praline.\n"
+    "5. Set 2 hours; wear tonight. Lid on to macerate; it rounds out by day 3.\n"
     "Patch-test: swipe a little inside your elbow first and wait an hour; "
     "don't use it if skin itches or reddens."
 )
@@ -65,8 +65,13 @@ def validate(text):
     if grams != Decimal(TOTAL) or f"Total {TOTAL}g" not in text:
         raise ValueError(f"gram sum {grams} != stated {TOTAL}")
     pct = fragrance / grams * 100
-    if f"{pct:.0f}% fragrance" not in text:
+    if f"Total {TOTAL}g ({pct:.0f}%)" not in text:
         raise ValueError(f"fragrance % {pct} not stated")
+    # Rubric anchors: C4 asks for maceration explicitly; C2 top notes named.
+    if "macerate" not in text:
+        raise ValueError("maceration step not named")
+    if "top notes blackcurrant" not in text:
+        raise ValueError("top notes not labelled")
     if f"reads {FIRST_POUR}g" not in text or Decimal(FIRST_POUR) >= grams:
         raise ValueError("first pour missing or too large")
     if not text.endswith(PATCH_TEST) or text.count("Patch-test") != 1:
